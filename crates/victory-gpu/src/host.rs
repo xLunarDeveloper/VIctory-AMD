@@ -8752,7 +8752,13 @@ impl Host {
             *presenter = match self.presenter(width, height, format) {
                 Ok(p) => Some(p),
                 Err(e) => {
-                    tracing::warn!(error = %e, "no swap chain");
+                    tracing::warn!(
+                        error = %e,
+                        width,
+                        height,
+                        format = format.0,
+                        "no swap chain"
+                    );
                     return None;
                 }
             };
@@ -8867,10 +8873,25 @@ impl Host {
         height: u32,
         format: DXGI_FORMAT,
     ) -> windows::core::Result<Presenter> {
-        let hwnd = match title_window() {
-            Some(hwnd) => hwnd,
-            None => window(width, height)?,
+        let (hwnd, ours) = match title_window() {
+            Some(hwnd) => (hwnd, false),
+            None => (window(width, height)?, true),
         };
+        let mut client = RECT::default();
+        // SAFETY: a window handle from the enumeration and a local rectangle.
+        let client_ok = unsafe { GetClientRect(hwnd, &mut client) }.is_ok();
+        tracing::info!(
+            width,
+            height,
+            format = format.0,
+            hwnd = hwnd.0 as usize,
+            ours,
+            buffers = BUFFERS,
+            client_ok,
+            client_w = client.right - client.left,
+            client_h = client.bottom - client.top,
+            "swap chain target"
+        );
         self.log_video_memory("right before the swap chain is made");
         // SAFETY: plain object creation for our window.
         unsafe {
