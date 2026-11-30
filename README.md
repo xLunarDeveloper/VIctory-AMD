@@ -45,8 +45,8 @@ or publisher.
   constants, descriptor, CBV, guard and journal ports, thin list recording,
   async submission, land/timeline, and card steps.
 
-The renderer ports stay off until they have been measured on the target card;
-the switches below name each one.
+The renderer ports and the submission work are on in `scripts\play.ps1`; the
+switches below name each one, and `-Safe` leaves the newest of them off.
 
 ## Where it stands (2026-11-26)
 

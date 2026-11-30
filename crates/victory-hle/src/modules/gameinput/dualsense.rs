@@ -75,16 +75,31 @@ impl DualSense {
 
 fn open() -> HidResult<Option<HidDevice>> {
     let api = HidApi::new()?;
-    api.device_list()
-        .find(|device| {
-            device.vendor_id() == SONY
-                && device.product_id() == DUALSENSE
-                && matches!(device.bus_type(), BusType::Usb | BusType::Bluetooth)
-                && device.usage_page() == 0x01
-                && device.usage() == 0x05
-        })
-        .map(|device| device.open_device(&api))
-        .transpose()
+    let mut chosen: Option<hidapi::DeviceInfo> = None;
+    for device in api.device_list() {
+        if device.vendor_id() != SONY
+            || device.product_id() != DUALSENSE
+            || device.usage_page() != 0x01
+            || device.usage() != 0x05
+        {
+            continue;
+        }
+        match device.bus_type() {
+            // Wired first: with the cable in, a paired Bluetooth link can be
+            // still listed and answer with stale reports of its own.
+            BusType::Usb => {
+                chosen = Some(device.clone());
+                break;
+            }
+            BusType::Bluetooth => {
+                if chosen.is_none() {
+                    chosen = Some(device.clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    chosen.map(|device| device.open_device(&api)).transpose()
 }
 
 fn axis(value: u8) -> f32 {
@@ -144,10 +159,13 @@ fn decode(report: &[u8]) -> Option<PadState> {
         }),
         left_trigger: f32::from(lt) / 255.0,
         right_trigger: f32::from(rt) / 255.0,
-        left_x: axis(lx),
-        left_y: -axis(ly),
-        right_x: axis(rx),
-        right_y: -axis(ry),
+        // The title's sticks are the other way round from the report's pairs:
+        // with the pair as the pad names them, the character moved with the
+        // camera stick and the camera turned with the moving one.
+        left_x: axis(rx),
+        left_y: -axis(ry),
+        right_x: axis(lx),
+        right_y: -axis(ly),
     })
 }
 
@@ -163,9 +181,10 @@ mod tests {
             decode(&report),
             Some(PadState {
                 buttons: A | UP | RIGHT | LEFT_SHOULDER | VIEW | LEFT_STICK,
-                left_x: 1.0,
-                left_y: 1.0,
-                right_y: -1.0,
+                left_x: 0.0,
+                left_y: -1.0,
+                right_x: 1.0,
+                right_y: 1.0,
                 right_trigger: 1.0,
                 ..PadState::default()
             })
@@ -185,9 +204,10 @@ mod tests {
             decode(&report),
             Some(PadState {
                 buttons: A | UP | RIGHT | LEFT_SHOULDER | VIEW | LEFT_STICK,
-                left_x: 1.0,
-                left_y: 1.0,
-                right_y: -1.0,
+                left_x: 0.0,
+                left_y: -1.0,
+                right_x: 1.0,
+                right_y: 1.0,
                 right_trigger: 1.0,
                 ..PadState::default()
             })
@@ -207,9 +227,10 @@ mod tests {
             decode(&report),
             Some(PadState {
                 buttons: A | UP | RIGHT | LEFT_SHOULDER | VIEW | LEFT_STICK,
-                left_x: 1.0,
-                left_y: 1.0,
-                right_y: -1.0,
+                left_x: 0.0,
+                left_y: -1.0,
+                right_x: 1.0,
+                right_y: 1.0,
                 right_trigger: 1.0,
                 ..PadState::default()
             })

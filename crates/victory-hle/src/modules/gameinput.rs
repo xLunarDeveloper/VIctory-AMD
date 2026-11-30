@@ -538,6 +538,10 @@ impl State {
                 .chain(native)
                 .fold(fallback(&keys, mouse), merged);
             self.update(devices, FALLBACK, Some(Value::Pad(pad)), now, &mut events);
+            // As it was before the one pad: a DualSense is a device of its
+            // own beside the pad it also feeds, so a title that picks it up
+            // by index finds it where it always was (device 6).
+            self.update(devices, DUALSENSE, native.map(Value::Pad), now, &mut events);
             self.update(devices, KEYBOARD, Some(Value::Keys(keys)), now, &mut events);
             return events;
         }
@@ -1854,6 +1858,10 @@ mod tests {
         host.lock().unwrap().native = Some(PadState { buttons: A, ..Default::default() });
         hub.poll();
         assert_eq!(one_pad_state(hub).buttons, A);
+        // The same controller is also a device of its own, where it always was.
+        let reading = current(hub, GAMEPAD_KIND, DUALSENSE).unwrap();
+        assert_eq!(pad(reading).buttons, A);
+        release(reading);
 
         // Without the one pad, the same controller is a device of its own.
         let (hub, host) = fake_with(false);
