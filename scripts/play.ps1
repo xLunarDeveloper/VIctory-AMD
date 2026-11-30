@@ -28,12 +28,6 @@ if ($Safe) {
     $settings.VICTORY_LAND_THREADS = '12'; $settings.VICTORY_WIDE_THREADS = '12'
     $settings.VICTORY_VIEW_THREADS = '8'; $settings.VICTORY_UNDER_THREADS = '8'
     $settings.VICTORY_KBM = '1'; $settings.VICTORY_KBM_LOCK = '0'
-    # The renderer ports (README: -4.7 ms CBV, -2 ms guard, -1 to -3 ms journal,
-    # the constants heap and the descriptor stores read where the title writes
-    # them). Measured on the RX 7900 XTX; -Safe leaves them off.
-    $settings.VICTORY_PORT_CONSTANTS = '1'; $settings.VICTORY_PORT_DESCRIPTORS = '1'
-    $settings.VICTORY_PORT_CBV = '1'; $settings.VICTORY_PORT_GUARD = '1'
-    $settings.VICTORY_PORT_JOURNAL = '1'
 }
 if ($RayTracing) { $settings.VICTORY_BVH_BUILDER = '1' }
 if ($Fsr4K) { $settings.VICTORY_FSR_4K = $Fsr4K.ToLowerInvariant() }

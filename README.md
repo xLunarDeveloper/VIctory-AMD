@@ -45,8 +45,12 @@ or publisher.
   constants, descriptor, CBV, guard and journal ports, thin list recording,
   async submission, land/timeline, and card steps.
 
-The renderer ports and the submission work are on in `scripts\play.ps1`; the
-switches below name each one, and `-Safe` leaves the newest of them off.
+The submission work is on in `scripts\play.ps1`; the switches below name each
+one, and `-Safe` leaves the newest of them off. The five renderer ports are
+measured but off by default, as in Belobug's own `play.ps1`; they go in through
+`-More @{VICTORY_PORT_CONSTANTS='1'; VICTORY_PORT_CBV='1'; ...}` on a machine
+with commit to spare (this 31.6 GB one ran out of commit while loading once the
+texture cap was raised as well).
 
 ## Where it stands (2026-11-26)
 
